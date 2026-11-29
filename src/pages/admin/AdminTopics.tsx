@@ -3,6 +3,7 @@ import { isCancel } from "axios";
 import {
   createAdminTopic,
   deleteAdminTopic,
+  getAdminRooms,
   getAdminTopics,
   updateAdminTopic,
 } from "../../api/admin";
@@ -11,7 +12,7 @@ import { getErrorMessages } from "../../utils/getErrorMessages";
 import AdminPagination from "../../components/admin/AdminPagination";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import AdminFormModal from "../../components/admin/AdminFormModal";
-import type { AdminTopic } from "../../types";
+import type { AdminRoom, AdminTopic, AdminTopicInput } from "../../types";
 import "./AdminPage.css";
 
 
@@ -27,7 +28,18 @@ interface TopicsResult {
 interface TopicForm {
   id: number | null;
   name: string;
+  roomIds: number[]; // the rooms that should have this topic (the FULL list is sent)
+  originalRoomIds: number[]; // the rooms that had it when the form opened
 }
+
+// The rooms to pick from, loaded when the form opens (the newest 100, A-Z)
+interface RoomOptions {
+  rooms: AdminRoom[];
+  total: number;
+  errors: string[];
+}
+
+const MAX_TOPICS_PER_ROOM = 5; // same limit as the backend
 
 // Text for the delete dialog: say what happens to the topic's rooms
 function deleteWarning(topic: AdminTopic): string {
@@ -36,7 +48,15 @@ function deleteWarning(topic: AdminTopic): string {
     return `"${topic.name}" will be deleted. This cannot be undone.`;
   }
   const roomWord = rooms === 1 ? "room" : "rooms";
-  return `"${topic.name}" will be deleted. Its ${rooms} ${roomWord} will show "No topic" until their hosts add one.`;
+  let message = `"${topic.name}" will be deleted and removed from its ${rooms} ${roomWord}.`;
+
+  // Only rooms that have no OTHER topic end up with none
+  const left = topic.rooms_left_without_topic;
+  if (left > 0) {
+    const leftWord = left === 1 ? "room" : "rooms";
+    message += ` ${left} ${leftWord} will have no topic left and will show "No topic" until their hosts add one.`;
+  }
+  return message;
 }
 
 
@@ -55,6 +75,9 @@ export default function AdminTopics() {
   const [pendingDelete, setPendingDelete] = useState<AdminTopic | null>(null);
   // null = form closed
   const [form, setForm] = useState<TopicForm | null>(null);
+  // null = the rooms are still loading
+  const [roomOptions, setRoomOptions] = useState<RoomOptions | null>(null);
+  const [roomSearch, setRoomSearch] = useState("");
   // Add 1 to fetch the current page again (after a delete)
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -89,10 +112,48 @@ export default function AdminTopics() {
     return () => controller.abort();
   }, [page, pageSize, reloadKey]);
 
-  // Create or rename, depending on form.id. No try/catch: if it throws, the modal shows the error
+  async function loadRoomOptions() {
+    setRoomOptions(null);
+    try {
+      const data = await getAdminRooms(1, 100);
+      const rooms = [...data.results].sort((a, b) => a.name.localeCompare(b.name));
+      setRoomOptions({ rooms, total: data.count, errors: [] });
+    } catch (err) {
+      setRoomOptions({ rooms: [], total: 0, errors: getErrorMessages(err) });
+    }
+  }
+
+  // topic = null opens an empty form (create); a topic opens it filled (edit)
+  function openForm(topic: AdminTopic | null) {
+    setForm({
+      id: topic?.id ?? null,
+      name: topic?.name ?? "",
+      roomIds: topic?.room_ids ?? [],
+      originalRoomIds: topic?.room_ids ?? [],
+    });
+    setRoomSearch("");
+    void loadRoomOptions();
+  }
+
+  // Tick or untick one room. Rooms that aren't in the list (beyond the first 100) are untouched
+  function toggleRoom(id: number) {
+    setForm(
+      (current) =>
+        current && {
+          ...current,
+          roomIds: current.roomIds.includes(id)
+            ? current.roomIds.filter((roomId) => roomId !== id)
+            : [...current.roomIds, id],
+        },
+    );
+  }
+
+  // Create or edit, depending on form.id. No try/catch: if it throws, the modal shows the error
   async function saveTopic() {
     if (!form) return;
-    const data = { name: form.name };
+    const data: AdminTopicInput = { name: form.name };
+    // If the rooms never loaded, leave them out: sending nothing keeps the rooms as they are
+    if (roomOptions && roomOptions.errors.length === 0) data.room_ids = form.roomIds;
 
     if (form.id === null) {
       await createAdminTopic(data);
@@ -135,7 +196,7 @@ export default function AdminTopics() {
         <button
           type="button"
           className="btn btn-primary"
-          onClick={() => setForm({ id: null, name: "" })}
+          onClick={() => openForm(null)}
         >
           + New topic
         </button>
@@ -194,9 +255,7 @@ export default function AdminTopics() {
                               type="button"
                               className="btn btn-sm btn-soft-primary"
                               aria-label={`Edit ${topic.name}`}
-                              onClick={() =>
-                                setForm({ id: topic.id, name: topic.name })
-                              }
+                              onClick={() => openForm(topic)}
                             >
                               Edit
                             </button>
@@ -250,6 +309,70 @@ export default function AdminTopics() {
               autoFocus
             />
           </label>
+
+          <div className="admin-form-field">
+            <span>Rooms with this topic</span>
+            {roomOptions === null ? (
+              <p className="admin-form-hint">Loading rooms...</p>
+            ) : roomOptions.errors.length > 0 ? (
+              roomOptions.errors.map((msg) => (
+                <p key={msg} className="admin-form-error">
+                  {msg}
+                </p>
+              ))
+            ) : (
+              <>
+                <input
+                  className="input"
+                  type="search"
+                  value={roomSearch}
+                  onChange={(e) => setRoomSearch(e.target.value)}
+                  // Enter must not submit the whole form
+                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                  placeholder="Search rooms"
+                />
+                <ul className="admin-room-picker">
+                  {roomOptions.rooms
+                    .filter((room) =>
+                      room.name.toLowerCase().includes(roomSearch.trim().toLowerCase()),
+                    )
+                    .map((room) => {
+                      const checked = form.roomIds.includes(room.id);
+                      const hadIt = form.originalRoomIds.includes(room.id);
+                      // Every room needs a topic: this is its only one, so it can't be removed
+                      const locked = checked && hadIt && room.topic_names.length === 1;
+                      // Already at the limit (and it doesn't have this topic yet)
+                      const full =
+                        !checked && !hadIt && room.topic_names.length >= MAX_TOPICS_PER_ROOM;
+                      const note = locked
+                        ? "(its only topic)"
+                        : full
+                          ? `(already has ${MAX_TOPICS_PER_ROOM} topics)`
+                          : `(${room.topic_names.join(", ") || "no topic"})`;
+                      return (
+                        <li key={room.id}>
+                          <label className="admin-form-check">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={locked || full}
+                              onChange={() => toggleRoom(room.id)}
+                            />
+                            {room.name}
+                            <span className="admin-form-hint">{note}</span>
+                          </label>
+                        </li>
+                      );
+                    })}
+                </ul>
+                {roomOptions.total > roomOptions.rooms.length && (
+                  <p className="admin-form-hint">
+                    Showing the newest {roomOptions.rooms.length} of {roomOptions.total} rooms.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
         </AdminFormModal>
       )}
 

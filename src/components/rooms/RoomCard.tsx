@@ -39,14 +39,19 @@ export default function RoomCard({ room, onTopicClick }: RoomCardProps) {
 
       <footer className="room-card-footer">
         <span className="muted">{room.participants.length} joined</span>
-        {room.topic_name ? (
-          <button
-            type="button"
-            className="tag room-card-tag"
-            onClick={() => onTopicClick(room.topic_name!)}
-          >
-            {room.topic_name}
-          </button>
+        {room.topic_names.length > 0 ? (
+          <div className="room-card-tags">
+            {room.topic_names.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="tag room-card-tag"
+                onClick={() => onTopicClick(name)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         ) : (
           <NoTopicBadge />
         )}

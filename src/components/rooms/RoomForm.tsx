@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { getErrorMessages } from "../../utils/getErrorMessages";
 import type { RoomFormValues, Topic } from "../../types";
+import TopicPicker from "../topics/TopicPicker";
 import "./RoomForm.css";
 
 interface RoomFormProps {
@@ -18,7 +19,9 @@ export default function RoomForm({
   onSubmit,
 }: RoomFormProps) {
   const [name, setName] = useState(initial?.name ?? "");
-  const [topic, setTopic] = useState(initial?.topic_name ?? "");
+  const [topicNames, setTopicNames] = useState<string[]>(
+    initial?.topic_names ?? [],
+  );
   const [description, setDescription] = useState(initial?.description ?? "");
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -26,11 +29,15 @@ export default function RoomForm({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors([]);
+    if (topicNames.length === 0) {
+      setErrors(["Add at least one topic."]);
+      return;
+    }
     setSubmitting(true);
     try {
       await onSubmit({
         name: name.trim(),
-        topic_name: topic.trim(),
+        topic_names: topicNames,
         description: description.trim(),
       });
 
@@ -59,23 +66,11 @@ export default function RoomForm({
         />
       </label>
 
-      <label className="room-form-field">
-        <span>Topic</span>
-          <input
-          className="input"
-          list="room-form-topics"
-          value={topic}
-          onChange={(e) => setTopic(e.target.value)}
-          placeholder="Pick a topic or type a new one"
-          maxLength={200}
-          required
-        />
-        <datalist id="room-form-topics">
-          {topics.map((t) => (
-            <option key={t.id} value={t.name} />
-          ))}
-        </datalist>
-      </label>
+      {/* a div, not a label: clicking a label would press the first button inside it */}
+      <div className="room-form-field">
+        <span>Topics (1 to 5)</span>
+        <TopicPicker topics={topics} value={topicNames} onChange={setTopicNames} />
+      </div>
 
       <label className="room-form-field">
         <span>Description</span>

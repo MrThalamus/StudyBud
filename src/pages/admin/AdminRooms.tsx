@@ -12,6 +12,7 @@ import { usePageParams } from "../../hooks/usePageParams";
 import { getErrorMessages } from "../../utils/getErrorMessages";
 import AdminPagination from "../../components/admin/AdminPagination";
 import NoTopicBadge from "../../components/topics/NoTopicBadge";
+import TopicPicker from "../../components/topics/TopicPicker";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import AdminFormModal from "../../components/admin/AdminFormModal";
 import type { AdminRoom, AdminRoomInput, AdminUser, Topic } from "../../types";
@@ -27,12 +28,12 @@ interface RoomsResult {
 }
 
 // The open form. id null = creating; a number = editing that room.
-// topic and host are the <select> values: "" = nothing chosen yet, else the id as text
+// topicNames: the chosen topics (1 to 5). host is the <select> value: "" = nothing chosen yet, else the id as text
 interface RoomForm {
   id: number | null;
   name: string;
   description: string;
-  topic: string;
+  topicNames: string[];
   host: string;
 }
 
@@ -148,7 +149,7 @@ export default function AdminRooms() {
   }
 
   function openCreateForm() {
-    setForm({ id: null, name: "", description: "", topic: "", host: "" });
+    setForm({ id: null, name: "", description: "", topicNames: [], host: "" });
     void loadFormOptions(); // void = start it, don't wait for it
   }
 
@@ -158,18 +159,19 @@ export default function AdminRooms() {
       id: room.id,
       name: room.name,
       description: room.description ?? "",
-      topic: room.topic === null ? "" : String(room.topic),
+      topicNames: room.topic_names,
       host: room.host === null ? "" : String(room.host),
     });
     void loadFormOptions();
   }
 
   // Change one field of the open form
-  function setField(
-    field: "name" | "description" | "topic" | "host",
-    value: string,
-  ) {
+  function setField(field: "name" | "description" | "host", value: string) {
     setForm((current) => current && { ...current, [field]: value });
+  }
+
+  function setTopicNames(names: string[]) {
+    setForm((current) => current && { ...current, topicNames: names });
   }
 
   // No try/catch: if it throws, the modal shows the error
@@ -178,7 +180,7 @@ export default function AdminRooms() {
     const data: AdminRoomInput = {
       name: form.name,
       description: form.description,
-      topic: Number(form.topic), // "3" -> 3
+      topic_names: form.topicNames,
       host: Number(form.host),
     };
 
@@ -249,7 +251,7 @@ export default function AdminRooms() {
                     <tr>
                       <th>SL</th>
                       <th>Room</th>
-                      <th>Topic</th>
+                      <th>Topics</th>
                       <th>Host</th>
                       <th className="admin-center">Participants</th>
                       <th>Participant names</th>
@@ -264,7 +266,13 @@ export default function AdminRooms() {
                           {(page - 1) * pageSize + index + 1}
                         </td>
                         <td>{room.name}</td>
-                        <td>{room.topic_name ?? <NoTopicBadge />}</td>
+                        <td>
+                          {room.topic_names.length > 0 ? (
+                            room.topic_names.join(", ")
+                          ) : (
+                            <NoTopicBadge />
+                          )}
+                        </td>
                         <td>{room.host_name ?? "—"} </td>
                         <td className="admin-center">
                           {room.participants.length}
@@ -366,25 +374,15 @@ export default function AdminRooms() {
             />
           </label>
 
-          <label className="admin-form-field">
-            <span>Topic</span>
-            <select
-              className="input"
-              value={form.topic}
-              onChange={(e) => setField("topic", e.target.value)}
-              disabled={!options}
-              required
-            >
-              <option value="">
-                {options ? "Choose a topic..." : "Loading..."}
-              </option>
-              {options?.topics.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  {topic.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          {/* a div, not a label: clicking a label would press the first button inside it */}
+          <div className="admin-form-field">
+            <span>Topics (1 to 5)</span>
+            <TopicPicker
+              topics={options?.topics ?? []}
+              value={form.topicNames}
+              onChange={setTopicNames}
+            />
+          </div>
 
           <label className="admin-form-field">
             <span>Host</span>

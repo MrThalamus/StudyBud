@@ -326,3 +326,17 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* The rooms to tick in the topic form: scrolls when there are many */
+.admin-room-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}

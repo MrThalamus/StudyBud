@@ -147,8 +147,13 @@ export default function RoomDetail() {
           ) : (
             "Unknown"
           )}{" "}
-          · {room.topic_name ?? <NoTopicBadge />} · created{" "}
-          {timeAgo(room.created)}
+          ·{" "}
+          {room.topic_names.length > 0 ? (
+            room.topic_names.join(", ")
+          ) : (
+            <NoTopicBadge />
+          )}{" "}
+          · created {timeAgo(room.created)}
         </p>
       </section>{" "}
       {room.description && <p>{room.description}</p>}

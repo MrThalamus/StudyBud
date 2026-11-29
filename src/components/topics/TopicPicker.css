@@ -1,0 +1,74 @@
+.topic-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The chosen topics */
+.topic-picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.topic-picker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topic-picker-chip button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.topic-picker-chip button:hover {
+  color: var(--danger);
+}
+
+/* The matches under the box (a plain list, not a floating dropdown) */
+.topic-picker-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.topic-picker-list button {
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.topic-picker-list button:hover {
+  background: var(--primary-soft);
+}
+
+.topic-picker-list .topic-picker-new {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.topic-picker-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}

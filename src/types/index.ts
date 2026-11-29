@@ -7,10 +7,9 @@ export interface Topic {
 export interface Room {
   id: number;
   host: number | null;
-  topic: number | null;
   host_name: string | null;
   host_avatar: string | null;
-  topic_name: string | null;
+  topic_names: string[]; // 1 to 5 topic names, sorted A-Z
   name: string;
   description: string | null;
   participants: number[];
@@ -45,7 +44,7 @@ export interface CurrentUser extends User {
 
 export interface RoomFormValues {
   name: string;
-  topic_name: string; 
+  topic_names: string[];
   description: string;
 }
 
@@ -64,8 +63,7 @@ export interface AdminRoom {
   id: number;
   name: string;
   description: string | null;
-  topic: number | null;
-  topic_name: string | null;
+  topic_names: string[]; // 1 to 5 names, sorted A-Z
   host: number | null;
   host_name: string | null;
   participants: number[];
@@ -80,19 +78,23 @@ export interface AdminTopic {
   id: number;
   name: string;
   room_count: number;
+  rooms_left_without_topic: number; // rooms that would have no topic if this one is deleted
+  room_ids: number[]; // the rooms that have this topic
   host_names: string[];
 }
-// What we SEND to create or edit a room (ids, not names)
+
+// What we SEND to create or edit a room: topics by NAME (1 to 5), the host by id
 export interface AdminRoomInput {
   name: string;
   description: string;
-  topic: number;
+  topic_names: string[];
   host: number;
 }
 
 // What we SEND to create or rename a topic (AdminTopic is what we receive)
 export interface AdminTopicInput {
   name: string;
+  room_ids?: number[]; // the FULL list of rooms that should have this topic; leave out = don't touch
 }
 
 // What we SEND to create or edit a user. password: leave it out to keep the old one

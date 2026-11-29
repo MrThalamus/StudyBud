@@ -145,6 +145,7 @@ img {
   color: var(--primary);
   font-size: 0.8rem;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Something is missing, e.g. a room without a topic */

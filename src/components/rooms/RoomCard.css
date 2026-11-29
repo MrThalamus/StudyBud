@@ -46,6 +46,13 @@
   border-top: 1px solid var(--border);
 }
 
+.room-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
 .room-card-tag {
   border: none;
   cursor: pointer;

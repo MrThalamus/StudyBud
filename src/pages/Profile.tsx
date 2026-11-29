@@ -81,7 +81,7 @@ export default function Profile() {
   const { user, rooms, messages } = result;
   const term = q.trim().toLowerCase();
   const filteredRooms = rooms.filter((room) =>
-    [room.name, room.description ?? "", room.topic_name ?? ""].some((field) =>
+    [room.name, room.description ?? "", ...room.topic_names].some((field) =>
       field.toLowerCase().includes(term),
     ),
   );

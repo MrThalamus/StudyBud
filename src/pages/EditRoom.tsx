@@ -90,7 +90,7 @@ export default function EditRoom() {
         topics={topics}
         initial={{
           name: room.name,
-          topic_name: room.topic_name ?? "",
+          topic_names: room.topic_names,
           description: room.description ?? "",
         }}
         submitLabel="Save changes"

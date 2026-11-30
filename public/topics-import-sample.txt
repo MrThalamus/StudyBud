@@ -1,0 +1,5 @@
+name
+Python
+Django
+Machine learning
+"AI, ML"

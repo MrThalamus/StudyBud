@@ -5,6 +5,7 @@ import {
   deleteAdminTopic,
   getAdminRooms,
   getAdminTopics,
+  importAdminTopics,
   updateAdminTopic,
 } from "../../api/admin";
 import { usePageParams } from "../../hooks/usePageParams";
@@ -12,6 +13,8 @@ import { getErrorMessages } from "../../utils/getErrorMessages";
 import AdminPagination from "../../components/admin/AdminPagination";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import AdminFormModal from "../../components/admin/AdminFormModal";
+import ImportModal from "../../components/admin/ImportModal";
+import { UploadIcon } from "../../components/common/icons";
 import type { AdminRoom, AdminTopic, AdminTopicInput } from "../../types";
 import "./AdminPage.css";
 
@@ -79,6 +82,7 @@ export default function AdminTopics() {
   const [roomOptions, setRoomOptions] = useState<RoomOptions | null>(null);
   const [roomSearch, setRoomSearch] = useState("");
   // Add 1 to fetch the current page again (after a delete)
+  const [importOpen, setImportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Still loading until the data we have matches the page AND size in the URL
@@ -193,13 +197,23 @@ export default function AdminTopics() {
           <p className="muted">Add, rename and remove topics.</p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => openForm(null)}
-        >
-          + New topic
-        </button>
+        <div className="admin-header-actions">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setImportOpen(true)}
+          >
+            <UploadIcon />
+            Import Topics
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => openForm(null)}
+          >
+            + New topic
+          </button>
+        </div>
       </header>
 
       {loading && <p className="muted">Loading topics...</p>}
@@ -374,6 +388,24 @@ export default function AdminTopics() {
             )}
           </div>
         </AdminFormModal>
+      )}
+
+      {importOpen && (
+        <ImportModal
+          title="Import topics"
+          hint={
+            <>
+              A .txt file with one topic per line. Line 1 is the header:{" "}
+              <strong>name</strong>. Up to 500 topics. Put a name in double
+              quotes if it contains a comma. Topics that already exist are
+              reported and skipped.
+            </>
+          }
+          sampleFileName="topics-import-sample.txt"
+          importFile={importAdminTopics}
+          onImported={() => setReloadKey((key) => key + 1)}
+          onClose={() => setImportOpen(false)}
+        />
       )}
 
       {pendingDelete && (

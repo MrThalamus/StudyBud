@@ -10,7 +10,7 @@ import type {
   AdminStats,
   Paginated,
   Message,
-  ImportUsersResult,
+  ImportResult,
 } from "../types";
 
 
@@ -116,11 +116,24 @@ export async function deleteAdminUser(id: number): Promise<void> {
   await client.delete(`/admin/users/${id}/`);
 }
 
-export async function importAdminUsers(file: File): Promise<ImportUsersResult> {
+// Both imports send the same thing: a multipart form with the file in a field named "file"
+async function uploadImportFile(url: string, file: File): Promise<ImportResult> {
   const data = new FormData();
   data.append("file", file);
-  const response = await client.post<ImportUsersResult>("/admin/users/import/", data);
+  const response = await client.post<ImportResult>(url, data);
   return response.data;
+}
+
+export function importAdminUsers(file: File): Promise<ImportResult> {
+  return uploadImportFile("/admin/users/import/", file);
+}
+
+export function importAdminRooms(file: File): Promise<ImportResult> {
+  return uploadImportFile("/admin/rooms/import/", file);
+}
+
+export function importAdminTopics(file: File): Promise<ImportResult> {
+  return uploadImportFile("/admin/topics/import/", file);
 }
 
 // Dashboard numbers. Not paginated: it's one small object

@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { importAdminUsers } from "../../api/admin";
 import { getErrorMessages } from "../../utils/getErrorMessages";
-import type { ImportRowError, ImportUsersResult } from "../../types";
+import type { ReactNode } from "react";
+import type { ImportResult, ImportRowError } from "../../types";
 import "./AdminFormModal.css";
-import "./ImportUsersModal.css";
+import "./ImportModal.css";
 
 const MAX_FILE_SIZE = 1024 * 1024; 
-// Files in public/ are served from the site root (BASE_URL is "/" by default)
-const SAMPLE_FILE_URL = `${import.meta.env.BASE_URL}users-import-sample.txt`;
-
-interface ImportUsersModalProps {
-  onImported: () => void; // at least one user was created: the page reloads its table
+interface ImportModalProps {
+  title: string; // "Import users"
+  hint: ReactNode; // what the file must look like
+  sampleFileName: string; // a file in public/, e.g. "users-import-sample.txt"
+  importFile: (file: File) => Promise<ImportResult>; // the API call for this page
+  onImported: () => void; // at least one row was created: the page reloads its table
   onClose: () => void;
 }
 
@@ -28,14 +29,18 @@ function describeRowErrors(errors: ImportRowError["errors"]): string {
 }
 
 // Two steps in one modal: 1) pick a TXT and upload it, 2) show what was created / what failed
-export default function ImportUsersModal({
+export default function ImportModal({
+  title,
+  hint,
+  sampleFileName,
+  importFile,
   onImported,
   onClose,
-}: ImportUsersModalProps) {
+}: ImportModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]); // whole-file problems (400 from the server)
-  const [result, setResult] = useState<ImportUsersResult | null>(null); // null = still on step 1
+  const [result, setResult] = useState<ImportResult | null>(null); // null = still on step 1
 
   // Same as AdminFormModal: Esc closes, the page behind can't scroll
   useEffect(() => {
@@ -73,7 +78,7 @@ export default function ImportUsersModal({
     setBusy(true);
     setErrors([]);
     try {
-      const data = await importAdminUsers(file);
+      const data = await importFile(file);
       setResult(data); // switch to step 2
       if (data.created > 0) onImported();
     } catch (err) {
@@ -89,24 +94,22 @@ export default function ImportUsersModal({
         className="admin-form-card"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="import-users-title"
+        aria-labelledby="import-title"
         onSubmit={handleSubmit}
       >
-        <h2 id="import-users-title" className="admin-form-title">
-          Import users
+        <h2 id="import-title" className="admin-form-title">
+          {title}
         </h2>
 
         {result === null ? (
           <>
             <fieldset className="admin-form-fields" disabled={busy}>
-              <p className="admin-form-hint">
-                A .txt file with comma-separated values. Line 1 is the header:{" "}
-                <strong>email,username,name,password</strong> and optionally{" "}
-                <strong>,bio</strong>. One user per line, up to 500 users. Put a
-                value in double quotes if it contains a comma.
-              </p>
+              <p className="admin-form-hint">{hint}</p>
 
-              <a href={SAMPLE_FILE_URL} download className="import-sample-link">
+              {/* Files in public/ are served from the site root */}
+              <a
+                href={`${import.meta.env.BASE_URL}${sampleFileName}`}
+                download className="import-sample-link">
                 Download sample file
               </a>
 
@@ -159,7 +162,7 @@ export default function ImportUsersModal({
                 {result.errors.map((rowError) => (
                   <li key={rowError.row}>
                     <strong>Row {rowError.row}</strong>
-                    {rowError.email && ` (${rowError.email})`}:{" "}
+                    {rowError.label && ` (${rowError.label})`}:{" "}
                     {describeRowErrors(rowError.errors)}
                   </li>
                 ))}

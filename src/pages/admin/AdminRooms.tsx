@@ -5,6 +5,7 @@ import {
   deleteAdminRoom,
   getAdminRooms,
   getAdminUsers,
+  importAdminRooms,
   updateAdminRoom,
 } from "../../api/admin";
 import { getTopics } from "../../api/topics";
@@ -15,9 +16,10 @@ import NoTopicBadge from "../../components/topics/NoTopicBadge";
 import TopicPicker from "../../components/topics/TopicPicker";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import AdminFormModal from "../../components/admin/AdminFormModal";
+import ImportModal from "../../components/admin/ImportModal";
 import type { AdminRoom, AdminRoomInput, AdminUser, Topic } from "../../types";
 import AdminMessagesModal from "../../components/admin/AdminMessagesModal";
-import { MessageIcon } from "../../components/common/icons";
+import { MessageIcon, UploadIcon } from "../../components/common/icons";
 
 interface RoomsResult {
   page: number | null; // which page this data belongs to
@@ -83,6 +85,7 @@ export default function AdminRooms() {
   // The room whose messages are open in the modal (null = closed)
   const [messagesRoom, setMessagesRoom] = useState<AdminRoom | null>(null);
   // Add 1 to fetch the current page again (after a delete)
+  const [importOpen, setImportOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Still loading until the data we have matches the page AND size in the URL
@@ -201,6 +204,15 @@ export default function AdminRooms() {
     }
   }
 
+  // Newest first: imported rooms are at the top of page 1
+  function showNewestRooms() {
+    if (page === 1) {
+      setReloadKey((key) => key + 1);
+    } else {
+      goToPage(1);
+    }
+  }
+
   async function deletePendingRoom() {
     if (!pendingDelete) return;
     await deleteAdminRoom(pendingDelete.id); // no try/catch: if it throws, the dialog shows the error
@@ -222,13 +234,23 @@ export default function AdminRooms() {
           <p className="muted">Create, edit and delete study rooms.</p>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={openCreateForm}
-        >
-          + New room
-        </button>
+        <div className="admin-header-actions">
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setImportOpen(true)}
+          >
+            <UploadIcon />
+            Import Rooms
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={openCreateForm}
+          >
+            + New room
+          </button>
+        </div>
       </header>
 
       {loading && <p className="muted">Loading rooms...</p>}
@@ -414,6 +436,26 @@ export default function AdminRooms() {
             />
           </label>
         </AdminFormModal>
+      )}
+      {importOpen && (
+        <ImportModal
+          title="Import rooms"
+          hint={
+            <>
+              A .txt file with comma-separated values. Line 1 is the header:{" "}
+              <strong>name,host,topics</strong> and optionally{" "}
+              <strong>,description</strong>. host is the host's email. topics
+              are separated by <strong>|</strong> (1 to 5, e.g.{" "}
+              <strong>Python|Django</strong>); new topics are created. One room
+              per line, up to 500 rooms. Put a value in double quotes if it
+              contains a comma.
+            </>
+          }
+          sampleFileName="rooms-import-sample.txt"
+          importFile={importAdminRooms}
+          onImported={showNewestRooms}
+          onClose={() => setImportOpen(false)}
+        />
       )}
       {messagesRoom && (
         <AdminMessagesModal

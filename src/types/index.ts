@@ -133,15 +133,14 @@ export interface AdminUserUpdateResponse extends AdminUser {
 // e.g. { email: ["This email already exists"] }
 export interface ImportRowError {
   row: number;    
-  email: string;
+  label: string; // what the admin recognises the row by: email for users, name for topics
   errors: Record<string, string[]>;
 }
 
-// What POST /api/admin/users/import/ sends back
-export interface ImportUsersResult {
+// What the import endpoints (users, topics) send back
+export interface ImportResult {
   created: number;
   failed: number;
-  created_users: { row: number; id: number; email: string }[];
   errors: ImportRowError[];
 }
 

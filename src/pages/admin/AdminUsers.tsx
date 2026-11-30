@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { isCancel } from "axios";
-import { createAdminUser, deleteAdminUser, getAdminUsers, updateAdminUser } from "../../api/admin";
+import { createAdminUser, deleteAdminUser, getAdminUsers, importAdminUsers, updateAdminUser } from "../../api/admin";
 import { usePageParams } from "../../hooks/usePageParams";
 import { useAuth } from "../../context/useAuth";
 import { setTokens } from "../../api/token";
@@ -8,7 +8,7 @@ import { getErrorMessages } from "../../utils/getErrorMessages";
 import AdminPagination from "../../components/admin/AdminPagination";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import AdminFormModal from "../../components/admin/AdminFormModal";
-import ImportUsersModal from "../../components/admin/ImportUsersModal";
+import ImportModal from "../../components/admin/ImportModal";
 import PasswordField from "../../components/auth/PasswordField";
 import { UploadIcon } from "../../components/common/icons";
 import type { AdminUser, AdminUserInput } from "../../types";
@@ -430,7 +430,18 @@ export default function AdminUsers() {
         </AdminFormModal>
       )}
       {importOpen && (
-        <ImportUsersModal
+        <ImportModal
+          title="Import users"
+          hint={
+            <>
+              A .txt file with comma-separated values. Line 1 is the header:{" "}
+              <strong>email,username,name,password</strong> and optionally{" "}
+              <strong>,bio</strong>. One user per line, up to 500 users. Put a
+              value in double quotes if it contains a comma.
+            </>
+          }
+          sampleFileName="users-import-sample.txt"
+          importFile={importAdminUsers}
           onImported={showNewestUsers}
           onClose={() => setImportOpen(false)}
         />

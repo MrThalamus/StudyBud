@@ -1,0 +1,4 @@
+name,host,topics,description
+Algorithms Study Group,jane@example.com,Algorithms|Data Structures,Weekly problem solving
+OS Basics,sam@example.com,Operating Systems,
+"Networks, Layer by Layer",jane@example.com,Computer Networks,Notes and quizzes

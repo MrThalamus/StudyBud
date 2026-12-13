@@ -112,6 +112,7 @@ img {
 
 .btn-primary:hover {
   background: var(--primary-hover);
+  color: #fff;
 }
 
 .input {

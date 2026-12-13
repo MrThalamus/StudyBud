@@ -434,10 +434,11 @@ export default function AdminUsers() {
           title="Import users"
           hint={
             <>
-              A .txt file with comma-separated values. Line 1 is the header:{" "}
+              A .txt file (comma-separated values) or an .xlsx file (one column
+              per field, first sheet). Line 1 is the header:{" "}
               <strong>email,username,name,password</strong> and optionally{" "}
-              <strong>,bio</strong>. One user per line, up to 500 users. Put a
-              value in double quotes if it contains a comma.
+              <strong>,bio</strong>. One user per line, up to 500 users. In a
+              .txt file, put a value in double quotes if it contains a comma.
             </>
           }
           sampleFileName="users-import-sample.txt"

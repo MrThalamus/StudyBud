@@ -442,13 +442,14 @@ export default function AdminRooms() {
           title="Import rooms"
           hint={
             <>
-              A .txt file with comma-separated values. Line 1 is the header:{" "}
+              A .txt file (comma-separated values) or an .xlsx file (one column
+              per field, first sheet). Line 1 is the header:{" "}
               <strong>name,host,topics</strong> and optionally{" "}
               <strong>,description</strong>. host is the host's email. topics
               are separated by <strong>|</strong> (1 to 5, e.g.{" "}
               <strong>Python|Django</strong>); new topics are created. One room
-              per line, up to 500 rooms. Put a value in double quotes if it
-              contains a comma.
+              per line, up to 500 rooms. In a .txt file, put a value in double
+              quotes if it contains a comma.
             </>
           }
           sampleFileName="rooms-import-sample.txt"

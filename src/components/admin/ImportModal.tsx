@@ -109,14 +109,21 @@ export default function ImportModal({
               {/* Files in public/ are served from the site root */}
               <a
                 href={`${import.meta.env.BASE_URL}${sampleFileName}`}
-                download className="import-sample-link">
+                download
+                className="import-sample-link"
+              >
                 Download sample file
               </a>
 
               <label className="admin-form-field">
-                <span>Text file (.txt)</span>
-                <input className="input" type="file" accept=".txt,text/plain" 
-                onChange={handleFileChange} autoFocus />
+                <span>Text or Excel file</span>
+                <input
+                  className="input"
+                  type="file"
+                  accept=".txt,.xlsx,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  onChange={handleFileChange}
+                  autoFocus
+                />
               </label>
             </fieldset>
 

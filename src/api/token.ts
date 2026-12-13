@@ -16,4 +16,5 @@ export function clearTokens() {
   localStorage.removeItem(ACCESS_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(OLD_TOKEN_KEY);
+  localStorage.removeItem("admin-menu-open");
 }

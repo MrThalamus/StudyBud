@@ -395,10 +395,11 @@ export default function AdminTopics() {
           title="Import topics"
           hint={
             <>
-              A .txt file with one topic per line. Line 1 is the header:{" "}
-              <strong>name</strong>. Up to 500 topics. Put a name in double
-              quotes if it contains a comma. Topics that already exist are
-              reported and skipped.
+              A .txt or .xlsx file with one topic per line (.xlsx: first
+              sheet, one topic per row). Line 1 is the header:{" "}
+              <strong>name</strong>. Up to 500 topics. In a .txt file, put a
+              name in double quotes if it contains a comma. Topics that already
+              exist are reported and skipped.
             </>
           }
           sampleFileName="topics-import-sample.txt"

@@ -1,11 +1,12 @@
 import client from "./client";
 import type { CurrentUser } from "../types";
-
+import { getDeviceToken } from "./token";
 // What /auth/login/ and /register/ send back
 export interface AuthResponse {
   access: string; // short-lived (15 min): sent with every request
   refresh: string; // long-lived (7 days): only used to get a new access token
   user: CurrentUser;
+    device_token: string; // sent back at the next login from this browser
 }
 
 export async function login( 
@@ -15,11 +16,10 @@ export async function login(
   const response = await client.post<AuthResponse>("/auth/login/", {
     email,
     password,
+    device_token: getDeviceToken(email),
   });
   return response.data;
 }
-
-
 
 export async function register(
   name: string,

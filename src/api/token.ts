@@ -18,3 +18,12 @@ export function clearTokens() {
   localStorage.removeItem(OLD_TOKEN_KEY);
   localStorage.removeItem("admin-menu-open");
 }
+
+// Proves this browser logged in to this account before, so an IP block doesn't stop it.
+// One per email, and clearTokens() leaves it alone: it must survive logout.
+const deviceKey = (email: string) => `device:${email.trim().toLowerCase()}`;
+
+export const getDeviceToken = (email: string) => localStorage.getItem(deviceKey(email));
+
+export const setDeviceToken = (email: string, token: string) =>
+  localStorage.setItem(deviceKey(email), token);

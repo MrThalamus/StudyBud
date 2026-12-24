@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import * as authApi from "../api/auth";
 import { setUnauthorizedHandler } from "../api/client";
-import { getRefreshToken, setTokens, clearTokens } from "../api/token";
+import {
+  getRefreshToken,
+  setTokens,
+  clearTokens,
+  setDeviceToken,
+} from "../api/token";
 import type { CurrentUser } from "../types";
 import { AuthContext } from "./auth-context";
 
@@ -36,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(email: string, password: string) {
     const data = await authApi.login(email, password);
     setTokens(data.access, data.refresh);
+    setDeviceToken(email, data.device_token);
     setUser(data.user); // the server already sent the user, no /users/me/ call
   }
 
@@ -55,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       password2,
     );
     setTokens(data.access, data.refresh);
+    setDeviceToken(email, data.device_token);
     setUser(data.user); // the server already sent the user, no /users/me/ call
   }
 

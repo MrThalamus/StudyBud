@@ -121,6 +121,9 @@ export interface AdminUser {
   is_superuser: boolean;
   date_joined: string;
   last_login: string | null;
+    failed_login_count: number;
+  last_failed_login: string | null;
+  is_flagged: boolean; // many wrong passwords recently
 }
 
 // Edit answer: the user, plus a fresh token pair when you changed YOUR OWN password
@@ -144,6 +147,13 @@ export interface ImportResult {
   errors: ImportRowError[];
 }
 
+// Set when many accounts got suspicious failed logins at the same time
+export interface AttackAlert {
+  active: boolean;
+  flagged_users: number;
+  window_minutes: number;
+}
+
 // What /api/admin/stats/ sends back: one number per item
 export interface AdminStats {
   users: number;
@@ -152,5 +162,6 @@ export interface AdminStats {
   rooms: number;
   topics: number;
   messages: number;
+  attack_alert: AttackAlert;
 }
 

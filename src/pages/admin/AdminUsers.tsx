@@ -1,6 +1,6 @@
+import { createAdminUser, deleteAdminUser, getAdminStats, getAdminUsers, importAdminUsers, updateAdminUser } from "../../api/admin";
 import { useEffect, useState } from "react";
 import { isCancel } from "axios";
-import { createAdminUser, deleteAdminUser, getAdminUsers, importAdminUsers, updateAdminUser } from "../../api/admin";
 import { usePageParams } from "../../hooks/usePageParams";
 import { useAuth } from "../../context/useAuth";
 import { setTokens } from "../../api/token";
@@ -11,7 +11,7 @@ import AdminFormModal from "../../components/admin/AdminFormModal";
 import ImportModal from "../../components/admin/ImportModal";
 import PasswordField from "../../components/auth/PasswordField";
 import { UploadIcon } from "../../components/common/icons";
-import type { AdminUser, AdminUserInput } from "../../types";
+import type { AdminUser, AdminUserInput, AttackAlert } from "../../types";
 import "./AdminPage.css";
 import { timeAgo } from "../../utils/timeAgo";
 
@@ -88,12 +88,17 @@ export default function AdminUsers() {
   const [reloadKey, setReloadKey] = useState(0);
  
   const [importOpen, setImportOpen] = useState(false);
+  const [alert, setAlert] = useState<AttackAlert>();
   // Still loading until the data we have matches the page AND size in the URL
   const loading = result.page !== page || result.pageSize !== pageSize;
   const totalPages = Math.max(1, Math.ceil(result.total / pageSize));
 
   useEffect(() => {
     const controller = new AbortController();
+    // Extra info: if it fails, the table still works
+    getAdminStats(controller.signal)
+      .then((stats) => setAlert(stats.attack_alert))
+      .catch(() => {});
 
     getAdminUsers(page, pageSize, controller.signal)
       .then((data) =>
@@ -222,7 +227,13 @@ export default function AdminUsers() {
           </button>
         </div>
       </header>
-
+    
+        {alert?.active && (
+        <p className="admin-alert" role="alert">
+          <strong>Possible attack:</strong> {alert.flagged_users} account(s) had
+          repeated failed logins in the last {alert.window_minutes} minutes.
+        </p>
+        )}
       {loading && <p className="muted">Loading users...</p>}
 
       {result.errors.map((msg) => (
@@ -246,6 +257,7 @@ export default function AdminUsers() {
                       <th>Email</th>
                       <th>Role</th>
                       <th>Status</th>
+                      <th>Security</th>
                       <th>Joined</th>
                       <th>Last login</th>
                       <th className="admin-actions">Actions</th>
@@ -275,6 +287,18 @@ export default function AdminUsers() {
                               <span className="admin-badge admin-badge-inactive">
                                 Inactive
                               </span>
+                            )}
+                          </td>
+                          <td>
+                            {user.is_flagged ? (
+                              <span
+                                className="admin-badge admin-badge-inactive"
+                                title={`${user.failed_login_count} failed logins`}
+                              >
+                                Under attack
+                              </span>
+                            ) : (
+                              "—"
                             )}
                           </td>
                           <td className="admin-nowrap">

@@ -340,3 +340,17 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
+
+/* ---------- Attack alert (dashboard) ---------- */
+.admin-alert {
+  padding: 12px 16px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: #fef2f2;
+  color: var(--danger);
+}
+
+.admin-alert a {
+  color: inherit;
+  text-decoration: underline;
+}

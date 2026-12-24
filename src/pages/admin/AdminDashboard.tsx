@@ -86,7 +86,11 @@ export default function AdminDashboard() {
 
             if (card.to) {
               return (
-                <Link key={card.label} to={card.to} className="card admin-stat admin-stat-link">
+                <Link
+                  key={card.label}
+                  to={card.to}
+                  className="card admin-stat admin-stat-link"
+                >
                   {content}
                 </Link>
               );
@@ -115,6 +119,6 @@ export default function AdminDashboard() {
       {showMessages && (
         <AdminMessagesModal onClose={() => setShowMessages(false)} />
       )}
-  </div>
+    </div>
   );
 }
